@@ -5656,9 +5656,6 @@ async function openReader(id, scrollPct = 0, highlightQuery = '') {
   $('#reader-text-content').innerHTML = formatPrayerTextToHtml(effectiveText, highlightQuery);
   $('#reader-find-input').value = highlightQuery || '';
 
-  // Source / Local PDF Viewer fallback box
-  renderReaderSourceBox(item);
-
   // Header buttons state
   $('#reader-fav-btn').classList.toggle('active-state', state.favorites.includes(id));
   const isBm = state.bookmarks.some((b) => b.id === id);
@@ -5681,39 +5678,6 @@ async function openReader(id, scrollPct = 0, highlightQuery = '') {
     body.scrollTop = Math.round(maxScroll * (scrollPct || 0));
     updateReaderScrollProgress();
   }, 40);
-}
-
-async function renderReaderSourceBox(item) {
-  const box = $('#reader-source-note');
-  const hasCustom = !!state.customTexts[item.id];
-  const pdfExists = !!(cachedPdfObjectUrl || (await ensurePdfLoaded()));
-
-  let actions = '';
-  if (pdfExists) {
-    actions += `<button class="btn btn-primary-sm" style="margin-top:8px;margin-right:8px;" id="open-pdf-page-btn">📄 मूळ PDF पान ${toMarathiDigits(item.pdfPageStart)} पहा</button>`;
-  } else {
-    actions += `<button class="btn btn-outline-sm" style="margin-top:8px;margin-right:8px;" id="attach-pdf-btn">📎 मूळ PDF जोडा (नित्यसेवा.pdf)</button>`;
-  }
-  actions += `<button class="btn btn-outline-sm" style="margin-top:8px;" id="edit-prayer-text-btn">${hasCustom ? '✎ जतन केलेला मजकूर बदला' : '✎ स्वतःचा अचूक मजकूर जोडा'}</button>`;
-
-  const noteLead = item.requiresPdfText && !hasCustom
-    ? `<strong>अचूकता सूचना:</strong> या मोठ्या स्तोत्राचा/अध्यायाचा मूळ ग्रंथ मजकूर येथे सारांश स्वरूपात दिला आहे, कोणतेही काल्पनिक श्लोक जोडलेले नाहीत. संपूर्ण मूळ पाठ अचूकपणे वाचण्यासाठी तुमची मूळ <em>नित्यसेवा(1).pdf</em> जोडून पान क्र. ${toMarathiDigits(item.pdfPageStart)}–${toMarathiDigits(item.pdfPageEnd)} थेट पहा किंवा तुमचा प्रमाणित देवनागरी मजकूर जोडा.`
-    : `<strong>संदर्भ:</strong> नित्यसेवा — ${escapeHtml(BOOK_INFO.publisher)} (मूळ पान क्र. ${escapeHtml(item.bookPages)}, PDF पान ${toMarathiDigits(item.pdfPageStart)}).`;
-
-  box.innerHTML = `${noteLead}<div id="pdf-embed-slot"></div><div>${actions}</div>`;
-
-  $('#open-pdf-page-btn')?.addEventListener('click', () => {
-    const slot = $('#pdf-embed-slot');
-    if (!cachedPdfObjectUrl) return;
-    if (slot.innerHTML.trim()) { slot.innerHTML = ''; return; }
-    slot.innerHTML = `
-      <div style="margin-top:12px;border:1px solid var(--gold-border);border-radius:12px;overflow:hidden;background:#fff;">
-        <iframe src="${cachedPdfObjectUrl}#page=${item.pdfPageStart}" title="Original PDF Page ${item.pdfPageStart}" style="width:100%;height:520px;border:0;"></iframe>
-      </div>`;
-  });
-
-  $('#attach-pdf-btn')?.addEventListener('click', () => pickAndSaveLocalPdf(item));
-  $('#edit-prayer-text-btn')?.addEventListener('click', () => openEditPrayerTextModal(item));
 }
 
 async function ensurePdfLoaded() {
@@ -5740,7 +5704,6 @@ function pickAndSaveLocalPdf(activeItem = null) {
       cachedPdfObjectUrl = URL.createObjectURL(file);
       cachedPdfName = file.name;
       showToast('मूळ PDF तुमच्या डिव्हाइसवर सुरक्षितपणे जोडली गेली ✓');
-      if (activeItem) renderReaderSourceBox(activeItem);
       if (currentView === 'profile') renderProfile();
     } catch {
       showToast('PDF जतन करता आली नाही');

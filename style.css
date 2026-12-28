@@ -1107,16 +1107,6 @@ input:checked + .slider::before { transform: translateX(20px); background: #fff;
   padding: 0 2px;
   border-radius: 3px;
 }
-.reader-source-note {
-  margin-top: 20px;
-  padding: 12px 14px;
-  background: var(--bg-tinted);
-  border-left: 3px solid var(--gold);
-  border-radius: 8px;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  line-height: 1.55;
-}
 .reader-end-actions {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px;
 }

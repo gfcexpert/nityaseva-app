@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="mr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E87522" />
+  <meta name="description" content="NITYASEVA — नित्यसेवा | भक्ती | मंत्र | स्तोत्र. रोजच्या उपासनेचा एक सुंदर डिजिटल साथी." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>NITYASEVA — नित्यसेवा | Your Daily Spiritual Companion</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./app-icon.png" />
+  <link rel="apple-touch-icon" href="./app-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Elegant Opening Splash Screen -->
+  <div id="splash-screen" class="splash-screen" aria-label="NITYASEVA Loading">
+    <div class="splash-mandala" aria-hidden="true"></div>
+    <div class="splash-content">
+      <div class="splash-om-badge" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="76" height="76" fill="none">
+          <circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+          <circle cx="40" cy="40" r="30" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
+          <path d="M40 13C44 23 50 28 50 37C50 43.5 45.5 48 40 48C34.5 48 30 43.5 30 37C30 28 36 23 40 13Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.16"/>
+          <path d="M40 48C31 48 22 43 17 34C23 36 30 39 36 44" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M40 48C49 48 58 43 63 34C57 36 50 39 44 44" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M22 52C28 58 34 61 40 61C46 61 52 58 58 52" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="40" cy="34" r="3.2" fill="currentColor"/>
+        </svg>
+      </div>
+      <p class="splash-invocation">॥ श्री स्वामी समर्थ ॥</p>
+      <h1 class="splash-title">NITYASEVA</h1>
+      <p class="splash-subtitle-mr">नित्यसेवा । भक्ती । मंत्र । स्तोत्र</p>
+      <p class="splash-tagline">Your Daily Spiritual Companion</p>
+      <div class="splash-divider" aria-hidden="true"><span></span><i class="diamond"></i><span></span></div>
+      <p class="splash-quote">“भिऊ नकोस मी तुझ्या पाठीशी आहे”</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app-shell">
+    <!-- Desktop Sidebar Rail (hidden on mobile) -->
+    <aside class="desktop-rail" aria-label="Primary Navigation">
+      <div class="rail-brand">
+        <img src="./app-icon.png" alt="NITYASEVA" class="rail-logo-img" />
+        <div>
+          <div class="rail-brand-title">NITYASEVA</div>
+          <div class="rail-brand-sub">नित्यसेवा</div>
+        </div>
+      </div>
+      <nav class="rail-nav">
+        <button class="rail-item active" data-nav="home">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1V9.5"/></svg>
+          <span data-i18n="nav_home">मुखपृष्ठ</span>
+        </button>
+        <button class="rail-item" data-nav="calendar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          <span data-i18n="nav_calendar">दिनदर्शिका | पंचांग</span>
+        </button>
+        <button class="rail-item" data-nav="seva">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.5 4.5 6 4.5 9a4.5 4.5 0 11-9 0c0-3 2-5.5 4.5-9z"/><path d="M5 20h14"/><path d="M7 17h10"/></svg>
+          <span data-i18n="nav_seva">नित्यसेवा</span>
+        </button>
+        <button class="rail-item" data-nav="mantras">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+          <span data-i18n="nav_mantras">मंत्र संग्रह</span>
+        </button>
+        <button class="rail-item" data-nav="library">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span data-i18n="nav_library">ग्रंथसंग्रह</span>
+        </button>
+        <button class="rail-item" data-nav="favorites">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          <span data-i18n="nav_favorites">आवडते</span>
+        </button>
+        <button class="rail-item" data-nav="jaap">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="3" r="1.5" fill="currentColor"/><circle cx="18.36" cy="5.64" r="1" fill="currentColor"/><circle cx="21" cy="12" r="1" fill="currentColor"/><circle cx="18.36" cy="18.36" r="1" fill="currentColor"/><circle cx="12" cy="21" r="1" fill="currentColor"/><circle cx="5.64" cy="18.36" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="5.64" cy="5.64" r="1" fill="currentColor"/></svg>
+          <span data-i18n="nav_jaap">जप माळ</span>
+        </button>
+        <button class="rail-item" data-nav="profile">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span data-i18n="nav_profile">माहिती</span>
+        </button>
+      </nav>
+      <div class="rail-footer">
+        <p class="rail-swami">॥ श्री स्वामी समर्थ ॥</p>
+        <button id="rail-theme-btn" class="rail-utility-btn" aria-label="Toggle Theme">
+          <span data-i18n="theme_toggle">प्रकाश / गडद मोड</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Primary Content Area -->
+    <div class="main-column">
+      <!-- Top App Bar -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button id="back-btn" class="icon-btn hidden" aria-label="Back">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="brand-cluster" id="topbar-brand">
+            <img src="./app-icon.png" alt="" class="topbar-logo" />
+            <div>
+              <span class="topbar-title">NITYASEVA</span>
+              <span class="topbar-subtitle" data-i18n="app_subtitle">नित्यसेवा । भक्ती । मंत्र । स्तोत्र</span>
+            </div>
+          </div>
+          <h2 id="topbar-view-title" class="topbar-view-title hidden"></h2>
+        </div>
+        <div class="topbar-actions">
+          <button id="open-search-btn" class="icon-btn" aria-label="Search">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+          <button id="open-jaap-quick-btn" class="icon-btn hide-desktop" aria-label="Mantra Jaap Counter" title="मंत्र जप माळ">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.4" fill="currentColor"/><circle cx="12" cy="20" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="20" cy="12" r="1" fill="currentColor"/><path d="M12 8v4l2.5 1.5"/></svg>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Dark Mode">
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport -->
+      <main id="viewport" class="viewport">
+
+        <!-- VIEW 1: HOME -->
+        <section id="view-home" class="view active" aria-label="Home">
+          <!-- Hero Banner -->
+          <div class="hero-card">
+            <img src="./hero-bg.png" alt="Sacred brass diya in peaceful temple" class="hero-bg-img" />
+            <div class="hero-overlay"></div>
+            <div class="hero-inner">
+              <div class="hero-pill">
+                <span class="pulse-dot"></span>
+                <span id="hero-date-label">॥ श्री स्वामी समर्थ ॥</span>
+              </div>
+              <h1 class="hero-greeting">॥ श्री स्वामी समर्थ ॥</h1>
+              <p class="hero-sub">“भिऊ नकोस मी तुझ्या पाठीशी आहे”</p>
+              <p class="hero-tagline" data-i18n="hero_tagline">रोजच्या उपासनेचा एक सुंदर डिजिटल साथी</p>
+              <div class="hero-cta-row">
+                <button class="btn btn-gold" data-open-item="aarti-bhupali">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c2.5 3.5 4.5 6 4.5 9a4.5 4.5 0 11-9 0c0-3 2-5.5 4.5-9z"/></svg>
+                  <span data-i18n="btn_start_seva">आजची सेवा सुरू करा</span>
+                </button>
+                <button class="btn btn-glass" data-nav="jaap">
+                  <span data-i18n="btn_open_jaap">जप माळ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Search Bar on Home -->
+          <div class="home-search-trigger" id="home-search-trigger" role="button" tabindex="0" aria-label="Quick Search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span data-i18n="home_search_ph">मंत्र, आरती, स्तोत्र, देवता किंवा विधी शोधा...</span>
+          </div>
+
+          <!-- NITYASEVA 2.0: Today Panchang & Special Day Dashboard -->
+          <div class="section-block panchang-home-section">
+            <div class="section-header">
+              <h2 class="section-title">आजचे पंचांग व दिनदर्शिका</h2>
+              <button class="btn-link" data-nav="calendar">संपूर्ण पंचांग ›</button>
+            </div>
+
+            <!-- 1. Date / Weekday / Tithi Trio -->
+            <div class="panchang-trio-grid" id="home-panchang-trio">
+              <button class="p-trio-card" data-nav="calendar">
+                <span class="p-trio-label">आजची तारीख</span>
+                <strong class="p-trio-val" id="home-today-date">--</strong>
+                <span class="p-trio-sub" id="home-today-hindu-month">--</span>
+              </button>
+              <button class="p-trio-card" data-nav="calendar">
+                <span class="p-trio-label">आजचा वार</span>
+                <strong class="p-trio-val" id="home-today-weekday">--</strong>
+                <span class="p-trio-sub" id="home-today-samvat">--</span>
+              </button>
+              <button class="p-trio-card" data-nav="calendar">
+                <span class="p-trio-label">आजची तिथी</span>
+                <strong class="p-trio-val" id="home-today-tithi">--</strong>
+                <span class="p-trio-sub" id="home-today-paksha">--</span>
+              </button>
+            </div>
+
+            <!-- 2. Today Special Card -->
+            <div id="home-special-day-card" class="special-day-card"></div>
+
+            <!-- 3. Today Panchang Summary Card -->
+            <div class="home-panchang-card" id="home-panchang-summary"></div>
+
+            <!-- 4. Upcoming Festival & Next Vrat Dual Cards -->
+            <div class="dual-grid" style="margin-top:10px;">
+              <button class="upcoming-mini-card" id="home-next-festival-card" type="button"></button>
+              <button class="upcoming-mini-card" id="home-next-vrat-card" type="button"></button>
+            </div>
+          </div>
+
+          <!-- Daily Progress Summary Strip -->
+          <div class="progress-card" id="home-progress-card">
+            <div class="progress-ring-wrap">
+              <svg class="mini-ring" viewBox="0 0 56 56">
+                <circle class="ring-track" cx="28" cy="28" r="23" />
+                <circle class="ring-fill" id="home-progress-ring" cx="28" cy="28" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5" />
+              </svg>
+              <span class="ring-text" id="home-progress-pct">0%</span>
+            </div>
+            <div class="progress-meta">
+              <div class="progress-title" data-i18n="today_progress">आजची नित्यसेवा प्रगती</div>
+              <div class="progress-sub" id="home-progress-detail">० / ० सेवा पूर्ण</div>
+              <div class="streak-badge" id="home-streak-badge">🔥 ० दिवस सातत्य</div>
+            </div>
+            <button class="btn-link" data-nav="seva" data-i18n="view_all">पहा ›</button>
+          </div>
+
+          <!-- Continue Reading Card (Dynamic) -->
+          <div id="continue-reading-wrap" class="section-block hidden">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="continue_reading">वाचन पुढे चालू ठेवा</h2>
+            </div>
+            <div id="continue-reading-card"></div>
+          </div>
+
+          <!-- Daily Aarti & Daily Mantra Dual Feature Cards -->
+          <div class="section-block">
+            <div class="dual-grid">
+              <article class="feature-card feature-saffron" id="daily-aarti-card" role="button" tabindex="0">
+                <div class="feature-icon">🪔</div>
+                <div class="feature-label" data-i18n="daily_aarti">आजची आरती</div>
+                <h3 class="feature-heading" id="daily-aarti-title">श्री स्वामी समर्थांची आरती</h3>
+                <p class="feature-desc" id="daily-aarti-meta">पान क्र. २ • आरती विभाग</p>
+              </article>
+              <article class="feature-card feature-maroon" id="daily-mantra-card" role="button" tabindex="0">
+                <div class="feature-icon">ॐ</div>
+                <div class="feature-label" data-i18n="daily_mantra">आजचा मंत्र</div>
+                <h3 class="feature-heading" id="daily-mantra-title">गायत्री मंत्र</h3>
+                <p class="feature-desc" id="daily-mantra-meta">पान क्र. ११३ • मंत्र व विधी</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- NITYASEVA 2.0 Quick Access Hub -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="quick_hub_title">द्रुत प्रवेश</h2>
+            </div>
+            <div class="hub-grid">
+              <button class="hub-tile" data-nav="mantras">
+                <span class="hub-icon">ॐ</span>
+                <span class="hub-label" data-i18n="hub_mantras">संपूर्ण मंत्र संग्रह</span>
+                <span class="hub-count" id="hub-mantra-count">४०+ मंत्र</span>
+              </button>
+              <button class="hub-tile" data-open-cat="aarti">
+                <span class="hub-icon">🪔</span>
+                <span class="hub-label" data-i18n="hub_aarti">आरती संग्रह</span>
+                <span class="hub-count">१४ विभाग</span>
+              </button>
+              <button class="hub-tile" data-filter-library="stotra">
+                <span class="hub-icon">📜</span>
+                <span class="hub-label" data-i18n="hub_stotra">स्तोत्र संग्रह</span>
+                <span class="hub-count">२५+ स्तोत्रे</span>
+              </button>
+              <button class="hub-tile" data-nav="library">
+                <span class="hub-icon">🛕</span>
+                <span class="hub-label" data-i18n="hub_deities">देवता सेवा</span>
+                <span class="hub-count">९ विभाग</span>
+              </button>
+              <button class="hub-tile" data-nav="favorites">
+                <span class="hub-icon">❤️</span>
+                <span class="hub-label" data-i18n="hub_favs">माझे आवडते</span>
+                <span class="hub-count" id="hub-fav-count">जतन केलेले</span>
+              </button>
+              <button class="hub-tile" data-nav="jaap">
+                <span class="hub-icon">📿</span>
+                <span class="hub-label" data-i18n="hub_jaap">जप माळ</span>
+                <span class="hub-count">११•२१•५१•१०८</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Access: Today's Nitya Seva Checklist Preview -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="today_seva">आजची नित्यसेवा</h2>
+              <button class="btn-link" data-nav="seva" data-i18n="manage">निवडा ›</button>
+            </div>
+            <div id="home-seva-preview" class="seva-compact-list"></div>
+          </div>
+
+          <!-- Quick Access: All 9 Book Categories -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="categories_heading">ग्रंथ विभाग (अनुक्रमणिका)</h2>
+              <button class="btn-link" data-nav="library" data-i18n="all_items">सर्व ›</button>
+            </div>
+            <div id="home-categories-grid" class="categories-grid"></div>
+          </div>
+
+          <!-- Practical Vidhis Quick Strip -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="vidhi_heading">व्यावहारिक विधी व पूजा पद्धती</h2>
+              <button class="btn-link" id="open-vidhi-cat-btn" data-i18n="view_all">पहा ›</button>
+            </div>
+            <div id="home-vidhi-strip" class="horizontal-strip"></div>
+          </div>
+
+          <!-- Recently Opened -->
+          <div id="recent-wrap" class="section-block hidden">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="recently_opened">नुकतेच वाचलेले</h2>
+            </div>
+            <div id="home-recent-list" class="list-stack"></div>
+          </div>
+
+          <!-- Favorite Prayers Preview -->
+          <div id="home-fav-wrap" class="section-block hidden">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="fav_prayers">आवडती स्तोत्रे व आरत्या</h2>
+              <button class="btn-link" data-nav="favorites" data-i18n="view_all">पहा ›</button>
+            </div>
+            <div id="home-favorites-list" class="list-stack"></div>
+          </div>
+
+          <!-- Publisher Attribution Footer -->
+          <footer class="book-footer">
+            <div class="ornament-divider" aria-hidden="true"><span></span><i class="diamond"></i><span></span></div>
+            <p class="footer-book-name">मूळ ग्रंथ: नित्यसेवा (१२८ पाने)</p>
+            <p class="footer-pub">श्री स्वामी समर्थ केंद्र, बाजार वाहेगाव.</p>
+            <p class="footer-reg">रजि. नं. ई - २३६७ • प्रथम आवृत्ती: २१ जुलै २००५ • द्वितीय आवृत्ती: १९ सप्टेंबर २०१२</p>
+            <p class="footer-close">॥ श्री स्वामीचरणार्पणमस्तु ॥</p>
+          </footer>
+        </section>
+
+        <!-- VIEW 1B: HINDU CALENDAR & PANCHANG (NITYASEVA 2.0) -->
+        <section id="view-calendar" class="view" aria-label="Hindu Calendar and Panchang">
+          <div class="page-hero-compact cal-header-row">
+            <div>
+              <h1 class="page-title" data-i18n="cal_title">दिनदर्शिका | हिंदू पंचांग</h1>
+              <p class="page-subtitle" id="cal-subtitle">अमांत महाराष्ट्र पंचांग • स्थानिक सूर्योदय व खगोलीय गणना</p>
+            </div>
+            <button id="cal-open-rem-btn" class="btn btn-outline-sm">🔔 स्मरणपत्रे</button>
+          </div>
+
+          <!-- Location Selector Bar -->
+          <div class="cal-location-card">
+            <div class="cal-loc-top">
+              <div class="cal-loc-info">
+                <span class="cal-loc-pin">📍</span>
+                <div>
+                  <strong id="cal-active-city-name">पुणे, महाराष्ट्र</strong>
+                  <div class="cal-loc-meta" id="cal-active-city-coords">18.52°N, 73.86°E • Asia/Kolkata</div>
+                </div>
+              </div>
+              <div class="cal-loc-actions">
+                <button id="cal-gps-btn" class="btn btn-outline-sm" title="स्थान आपोआप ओळखा">📡 GPS</button>
+                <button id="cal-toggle-city-btn" class="btn btn-primary-sm">शहर बदला</button>
+              </div>
+            </div>
+            <div id="cal-city-picker-wrap" class="cal-city-picker hidden">
+              <label for="cal-city-select" class="cal-picker-label">तुमचे शहर निवडा (सूर्योदय, सूर्यास्त व राहुकाळ शहराप्रमाणे बदलतात):</label>
+              <select id="cal-city-select" class="input-select"></select>
+              <div class="cal-loc-note">टीप: सर्व भारतीय शहरांसाठी <code>Asia/Kolkata (IST)</code> प्रमाणवेळ वापरली जाते.</div>
+            </div>
+          </div>
+
+          <!-- API Error / Honest Status Banner -->
+          <div id="cal-status-banner" class="info-banner hidden"></div>
+
+          <!-- View Switcher (Month / Week / Day) -->
+          <div class="segmented-tabs cal-view-tabs">
+            <button class="seg-tab active" data-cal-mode="month">महिना</button>
+            <button class="seg-tab" data-cal-mode="week">आठवडा</button>
+            <button class="seg-tab" data-cal-mode="day">दिवस</button>
+          </div>
+
+          <!-- Calendar Navigation Bar -->
+          <div class="cal-nav-card">
+            <div class="cal-nav-controls">
+              <button id="cal-prev-year" class="cal-nav-btn" aria-label="Previous Year" title="मागील वर्ष">«</button>
+              <button id="cal-prev-month" class="cal-nav-btn" aria-label="Previous Month" title="मागील महिना">‹</button>
+              <div class="cal-nav-heading">
+                <strong id="cal-month-title">डिसेंबर २०२६</strong>
+                <span id="cal-hindu-subtitle">मार्गशीर्ष • शक १९४८</span>
+              </div>
+              <button id="cal-next-month" class="cal-nav-btn" aria-label="Next Month" title="पुढील महिना">›</button>
+              <button id="cal-next-year" class="cal-nav-btn" aria-label="Next Year" title="पुढील वर्ष">»</button>
+            </div>
+            <div class="cal-nav-subrow">
+              <button id="cal-today-btn" class="btn btn-outline-sm">आजवर या</button>
+              <div class="cal-legend">
+                <span><i class="dot-fest"></i>सण</span>
+                <span><i class="dot-vrat"></i>व्रत</span>
+                <span><i class="dot-tithi"></i>पौर्णिमा/अमा.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Calendar Grid (Month / Week / Day) -->
+          <div id="cal-grid-container" class="cal-grid-container"></div>
+
+          <!-- Selected Date Panchang Dashboard -->
+          <div class="section-block" style="margin-top:18px;">
+            <div class="section-header">
+              <h2 class="section-title" id="cal-panchang-heading">आजचे पंचांग</h2>
+              <button id="cal-open-detail-btn" class="btn-link">सविस्तर पहा ›</button>
+            </div>
+            <div id="cal-selected-special" class="special-day-card" style="margin-bottom:12px;"></div>
+            <div id="cal-panchang-dashboard"></div>
+          </div>
+
+          <!-- Upcoming Festivals & Vrats -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title">आगामी सण आणि उत्सव</h2>
+              <span class="cal-upcoming-span">पुढील ९० दिवस</span>
+            </div>
+            <div class="chip-row" id="cal-upcoming-filters">
+              <button class="chip active" data-up-filter="all">सर्व</button>
+              <button class="chip" data-up-filter="festival">प्रमुख सण</button>
+              <button class="chip" data-up-filter="vrat">व्रत व उपवास</button>
+              <button class="chip" data-up-filter="tithi">पौर्णिमा / अमावस्या</button>
+            </div>
+            <div id="cal-upcoming-list" class="list-stack"></div>
+          </div>
+
+          <!-- Panchang Disclaimer / Source Box -->
+          <div class="cal-source-footer" id="cal-source-footer"></div>
+        </section>
+
+        <!-- VIEW 2: DAILY NITYA SEVA -->
+        <section id="view-seva" class="view" aria-label="Daily Nitya Seva">
+          <div class="page-hero-compact">
+            <h1 class="page-title" data-i18n="seva_title">दैनिक नित्यसेवा</h1>
+            <p class="page-subtitle" data-i18n="seva_subtitle">शांत व एकाग्र चित्ताने रोजची उपासना पूर्ण करा</p>
+          </div>
+
+          <div class="seva-dashboard-card">
+            <div class="seva-dash-top">
+              <div>
+                <div class="seva-dash-pct" id="seva-pct-display">0%</div>
+                <div class="seva-dash-label" id="seva-count-display">० / ० पूर्ण</div>
+              </div>
+              <div class="seva-dash-stats">
+                <div class="mini-stat">
+                  <strong id="seva-streak-count">0</strong>
+                  <span data-i18n="streak_days">दिवस सातत्य</span>
+                </div>
+                <div class="mini-stat">
+                  <strong id="seva-total-days">0</strong>
+                  <span data-i18n="total_days">एकूण दिवस</span>
+                </div>
+              </div>
+            </div>
+            <div class="linear-progress">
+              <div class="linear-progress-fill" id="seva-linear-fill"></div>
+            </div>
+            <div class="seva-dash-actions">
+              <button id="edit-seva-list-btn" class="btn btn-outline-sm" data-i18n="customize_seva">+ सेवा यादी बदला</button>
+              <button id="open-reminder-btn" class="btn btn-outline-sm" data-i18n="set_reminder">🔔 स्मरणपत्र</button>
+              <button id="reset-today-seva-btn" class="btn btn-ghost-sm" data-i18n="reset_today">आजचे रीसेट</button>
+            </div>
+          </div>
+
+          <div id="seva-reminder-banner" class="info-banner hidden"></div>
+          <div id="seva-checklist" class="seva-checklist"></div>
+
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="jaap_quick_title">दैनिक मंत्र जप</h2>
+              <button class="btn-link" data-nav="jaap" data-i18n="open_counter">जप माळ उघडा ›</button>
+            </div>
+            <div class="jaap-promo-card" data-nav="jaap" role="button" tabindex="0">
+              <div>
+                <h3 id="seva-jaap-today">आजचा जप: ० मणी</h3>
+                <p>११, २१, ५१, १०८ व सानुकूल जप मोजणी, कंपन (Haptics) आणि इतिहासासह</p>
+              </div>
+              <div class="jaap-promo-icon">१०८</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3B: COMPLETE MANTRA LIBRARY (NITYASEVA 2.0) -->
+        <section id="view-mantras" class="view" aria-label="Complete Mantra Library">
+          <div class="page-hero-compact">
+            <h1 class="page-title" data-i18n="mantras_title">मंत्र संग्रह | Complete Mantra Library</h1>
+            <p class="page-subtitle" data-i18n="mantras_subtitle">मूळ ‘नित्यसेवा’ ग्रंथातील सर्व उपलब्ध मंत्र, गटवार रचना व पृष्ठ संदर्भासह</p>
+          </div>
+          <div class="mantra-search-inline">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="mantra-inline-search" placeholder="मंत्राचे नाव किंवा शब्द शोधा (उदा. गायत्री, हनुमान, Gayatri)..." autocomplete="off" />
+          </div>
+          <div class="chip-row" id="mantra-group-chips">
+            <button class="chip active" data-mgroup="all">सर्व गट</button>
+            <button class="chip" data-mgroup="gayatri">A. गायत्री मंत्र</button>
+            <button class="chip" data-mgroup="vishesh">B. विशेष मंत्र</button>
+            <button class="chip" data-mgroup="arogya">C. आरोग्य व विशेष उपासना</button>
+            <button class="chip" data-mgroup="itar">D. इतर मंत्र</button>
+            <button class="chip" data-mgroup="extra">E. अतिरिक्त PDF सामग्री</button>
+          </div>
+          <div class="info-banner" style="margin-bottom:14px;">
+            ℹ️ आरोग्य व विशेष उपासनेचे मंत्र मूळ ग्रंथातील पारंपरिक नोंदी म्हणूनच जसेच्या तसे दिले आहेत. हे मंत्र कोणत्याही आरोग्य, धन, विवाह किंवा इतर परिणामांची हमी देत नाहीत.
+          </div>
+          <div id="mantras-library-container"></div>
+        </section>
+
+        <!-- VIEW 3: LIBRARY (All 9 Categories + Filter) -->
+        <section id="view-library" class="view" aria-label="Library">
+          <div class="page-hero-compact">
+            <h1 class="page-title" data-i18n="library_title">ग्रंथसंग्रह</h1>
+            <p class="page-subtitle" data-i18n="library_subtitle">मूळ ‘नित्यसेवा’ ग्रंथातील सर्व ९ विभाग व संपूर्ण अनुक्रमणिका</p>
+          </div>
+          <div class="chip-row" id="library-filter-chips">
+            <button class="chip active" data-filter="all" data-i18n="filter_all">सर्व विभाग</button>
+            <button class="chip" data-filter="aarti">आरती</button>
+            <button class="chip" data-filter="stotra">स्तोत्रे</button>
+            <button class="chip" data-filter="mantra">मंत्र</button>
+            <button class="chip" data-filter="sukta">सूक्ते</button>
+            <button class="chip" data-filter="kavach">कवच</button>
+            <button class="chip" data-filter="vidhi">विधी</button>
+            <button class="chip" data-filter="adhyaya">अध्याय व अवतरणिका</button>
+          </div>
+          <div id="library-categories-container" class="categories-list-full"></div>
+          <div id="library-filtered-container" class="list-stack hidden"></div>
+        </section>
+
+        <!-- VIEW 4: CATEGORY DETAIL -->
+        <section id="view-category" class="view" aria-label="Category Items">
+          <div id="category-detail-header" class="category-hero-banner"></div>
+          <div id="category-detail-list" class="list-stack"></div>
+        </section>
+
+        <!-- VIEW 5: FAVORITES & BOOKMARKS -->
+        <section id="view-favorites" class="view" aria-label="Favorites and Bookmarks">
+          <div class="page-hero-compact">
+            <h1 class="page-title" data-i18n="favorites_title">वैयक्तिक संग्रह</h1>
+            <p class="page-subtitle" data-i18n="favorites_subtitle">आवडती स्तोत्रे, आरत्या व जतन केलेली पाने</p>
+          </div>
+          <div class="segmented-tabs">
+            <button class="seg-tab active" data-fav-tab="favorites" data-i18n="tab_favorites">आवडते (<span id="fav-count-tab">0</span>)</button>
+            <button class="seg-tab" data-fav-tab="bookmarks" data-i18n="tab_bookmarks">बुकमार्क (<span id="bm-count-tab">0</span>)</button>
+          </div>
+          <div id="favorites-list-container" class="list-stack"></div>
+          <div id="bookmarks-list-container" class="list-stack hidden"></div>
+        </section>
+
+        <!-- VIEW 6: MANTRA JAAP COUNTER -->
+        <section id="view-jaap" class="view" aria-label="Mantra Jaap Counter">
+          <div class="page-hero-compact">
+            <h1 class="page-title" data-i18n="jaap_title">मंत्र जप माळ</h1>
+            <p class="page-subtitle" data-i18n="jaap_subtitle">एकाग्र चित्ताने नामस्मरणाची मोजणी करा</p>
+          </div>
+
+          <div class="jaap-mantra-selector">
+            <label for="jaap-mantra-select" data-i18n="select_mantra">मंत्र निवडा</label>
+            <select id="jaap-mantra-select" class="input-select">
+              <option value="श्री स्वामी समर्थ">॥ श्री स्वामी समर्थ ॥</option>
+              <option value="ॐ तत्सवितुर्वरेण्यम् । भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ।।">गायत्री मंत्र</option>
+              <option value="ॐ त्र्यंबकं यजामहे । सुगंधिं पुष्टिवर्धनम् । उर्वारूकमिव बंधनान् । मृत्योर्मुक्षीय मामृतात् ।।">महामृत्युंजय मंत्र</option>
+              <option value="ॐ ऐं ह्रीं क्लीं चामुंडायै विच्चै ।">नवार्णव मंत्र</option>
+              <option value="ॐ द्रां चिरंजीविने नमः ।">दत्त महाराजांचा मंत्र</option>
+              <option value="ॐ ह्रीं परब्रह्मणे नमः ।">परब्रह्माचा मंत्र</option>
+              <option value="ॐ गं गणपतये नमः">ॐ गं गणपतये नमः</option>
+              <option value="ॐ नमः शिवाय">ॐ नमः शिवाय</option>
+              <option value="ॐ ह्रीं घृणिः सूर्य आदित्य श्रीं ।।">सूर्य मंत्र</option>
+              <option value="ॐ धं धनवन्तरये नमः ।।">धन्वन्तरी मंत्र</option>
+              <option value="ॐ हुँ हनुमते रूद्रात्मकाय हुँ फट स्वाहा ।">श्री हनुमान मंत्र</option>
+              <option value="दिगंबरा दिगंबरा श्रीपाद वल्लभ दिगंबरा">दिगंबरा दिगंबरा (औदुंबर प्रदक्षिणा)</option>
+              <option value="ॐ श्री चैतन्य गोरक्षनाथाय नमः ।">शाबरी मंत्र</option>
+              <option value="custom">इतर / स्वतःचा मंत्र...</option>
+            </select>
+            <input type="text" id="jaap-custom-mantra" class="input-text hidden" placeholder="तुमचा मंत्र येथे लिहा..." />
+          </div>
+
+          <div class="jaap-preset-row">
+            <button class="preset-btn" data-target="11">११</button>
+            <button class="preset-btn" data-target="21">२१</button>
+            <button class="preset-btn" data-target="51">५१</button>
+            <button class="preset-btn active" data-target="108">१०८</button>
+            <button class="preset-btn" id="jaap-custom-target-btn" data-target="custom" data-i18n="custom">इतर</button>
+          </div>
+
+          <div class="jaap-ring-stage">
+            <button id="jaap-tap-area" class="jaap-circle-btn" aria-label="Tap to count mantra">
+              <svg class="jaap-svg-ring" viewBox="0 0 240 240">
+                <circle class="jaap-track" cx="120" cy="120" r="106" />
+                <circle class="jaap-progress" id="jaap-progress-circle" cx="120" cy="120" r="106" stroke-dasharray="666" stroke-dashoffset="666" />
+              </svg>
+              <div class="jaap-center-content">
+                <span class="jaap-active-label" id="jaap-display-mantra">॥ श्री स्वामी समर्थ ॥</span>
+                <span class="jaap-count-num" id="jaap-count-display">0</span>
+                <span class="jaap-target-label">/ <span id="jaap-target-display">108</span></span>
+                <span class="jaap-tap-hint" data-i18n="tap_to_count">मोजण्यासाठी येथे स्पर्श करा</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="jaap-linear-wrap">
+            <div class="linear-progress" style="margin-bottom:6px;">
+              <div class="linear-progress-fill" id="jaap-linear-fill"></div>
+            </div>
+            <div class="jaap-linear-meta">
+              <span id="jaap-pct-label">०% पूर्ण</span>
+              <span id="jaap-today-total-label">आज एकूण: ० जप</span>
+            </div>
+          </div>
+
+          <div class="jaap-controls">
+            <button id="jaap-undo-btn" class="btn btn-outline-sm" data-i18n="undo">- १ मागे</button>
+            <button id="jaap-plus-btn" class="btn btn-gold" style="padding:9px 22px;">+ १ मोजा</button>
+            <button id="jaap-save-btn" class="btn btn-primary-sm" data-i18n="save_session">इतिहासात जतन करा</button>
+            <button id="jaap-reset-btn" class="btn btn-ghost-sm" data-i18n="reset">रीसेट</button>
+          </div>
+
+          <div class="section-block">
+            <div class="section-header">
+              <h2 class="section-title" data-i18n="jaap_history">जप इतिहास</h2>
+              <button id="clear-jaap-history-btn" class="btn-link" data-i18n="clear_all">साफ करा</button>
+            </div>
+            <div id="jaap-history-list" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: PROFILE & SETTINGS -->
+        <section id="view-profile" class="view" aria-label="Profile and Settings">
+          <div class="profile-header-card">
+            <div class="profile-avatar" id="profile-avatar">ॐ</div>
+            <div class="profile-info">
+              <h2 id="profile-name-display">स्वामी भक्त</h2>
+              <p data-i18n="profile_sub">नित्यसेवा सेवेकरी</p>
+            </div>
+            <button id="edit-profile-btn" class="btn btn-outline-sm" data-i18n="edit">बदला</button>
+          </div>
+
+          <div class="stats-grid-3">
+            <div class="stat-box">
+              <strong id="stat-pages-read">0</strong>
+              <span data-i18n="stat_read">वाचलेली स्तोत्रे</span>
+            </div>
+            <div class="stat-box">
+              <strong id="stat-streak">0</strong>
+              <span data-i18n="stat_streak">दिवस सातत्य</span>
+            </div>
+            <div class="stat-box">
+              <strong id="stat-total-jaap">0</strong>
+              <span data-i18n="stat_jaap">एकूण जप</span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-group-title" data-i18n="settings_prefs">प्राधान्ये व सेटिंग्ज</h3>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="setting_lang">इंटरफेस भाषा</div>
+                <div class="setting-desc" data-i18n="setting_lang_desc">मूळ ग्रंथ मजकूर नेहमी देवनागरीतच राहील</div>
+              </div>
+              <select id="setting-lang-select" class="input-select-sm">
+                <option value="mr">मराठी</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="setting_theme">थीम निवड</div>
+                <div class="setting-desc" data-i18n="setting_theme_desc">प्रकाश किंवा शांत गडद वाचन मोड</div>
+              </div>
+              <select id="setting-theme-select" class="input-select-sm">
+                <option value="light">प्रकाश (Ivory)</option>
+                <option value="dark">गडद (Charcoal)</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="setting_font">अक्षर आकार (Reader)</div>
+                <div class="setting-desc" id="setting-font-val">20 px</div>
+              </div>
+              <input type="range" id="setting-font-range" min="15" max="32" step="1" value="20" class="range-input" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="setting_line">ओळींमधील अंतर</div>
+                <div class="setting-desc" id="setting-line-val">1.95</div>
+              </div>
+              <input type="range" id="setting-line-range" min="1.45" max="2.55" step="0.05" value="1.95" class="range-input" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="setting_haptics">कंपन (Haptic Feedback)</div>
+                <div class="setting-desc" data-i18n="setting_haptics_desc">जप मोजणीवेळी सौम्य कंपन</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-haptics-toggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="setting_reminder">दैनिक स्मरणपत्र</div>
+                <div class="setting-desc" id="setting-reminder-status">बंद</div>
+              </div>
+              <button id="profile-reminder-btn" class="btn btn-outline-sm" data-i18n="configure">सेट करा</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-group-title" data-i18n="settings_data">डेटा आणि गोपनीयता</h3>
+            <p class="privacy-note" data-i18n="privacy_note">तुमचे सर्व बुकमार्क, आवडते, जप इतिहास व दैनंदिन नित्यसेवा नोंदी फक्त तुमच्या डिव्हाइसवरच (LocalStorage) सुरक्षित राहतात. कोणताही वैयक्तिक डेटा बाहेरील सर्व्हरवर पाठवला जात नाही.</p>
+            <div class="data-actions-row">
+              <button id="export-data-btn" class="btn btn-outline-sm" data-i18n="export_data">बॅकअप घ्या (JSON)</button>
+              <button id="import-data-btn" class="btn btn-outline-sm" data-i18n="import_data">बॅकअप परत आणा</button>
+              <button id="clear-data-btn" class="btn btn-danger-sm" data-i18n="clear_data">सर्व डेटा साफ करा</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-group-title">ग्रंथ सामग्री पडताळणी (Content Audit)</h3>
+            <div id="profile-audit-summary" class="audit-summary-box"></div>
+          </div>
+
+          <div class="settings-card" id="install-pwa-card">
+            <h3 class="settings-group-title" data-i18n="offline_title">ऑफलाइन वाचन व PWA</h3>
+            <p class="privacy-note" id="pwa-status-text">इंटरनेटशिवायही वाचनासाठी हे अ‍ॅप होम स्क्रीनवर जोडा किंवा तुमची मूळ ‘नित्यसेवा(1).pdf’ जोडून सर्व १२८ पाने थेट वाचा.</p>
+            <div class="data-actions-row">
+              <button id="profile-attach-pdf-btn" class="btn btn-outline-sm">📎 मूळ PDF जोडा / बदला</button>
+              <button id="install-pwa-btn" class="btn btn-primary-sm hidden" data-i18n="install_app">अ‍ॅप इन्स्टॉल करा</button>
+            </div>
+          </div>
+
+          <div class="settings-card about-card">
+            <h3 class="settings-group-title" data-i18n="about_title">नित्यसेवा ग्रंथाविषयी</h3>
+            <p><strong>ग्रंथाचे नाव:</strong> नित्यसेवा (१२८ पाने)</p>
+            <p><strong>प्रकाशक:</strong> श्री स्वामी समर्थ केंद्र, बाजार वाहेगाव.</p>
+            <p><strong>नोंदणी क्र.:</strong> ई - २३६७ ता. ३/४/२००१</p>
+            <p><strong>पत्ता:</strong> श्री स्वामी समर्थ केंद्र, बाजार वाहेगाव.</p>
+            <p><strong>आवृत्त्या:</strong> प्रथम आवृत्ती — गुरुपौर्णिमा, २१ जुलै २००५ | द्वितीय आवृत्ती — गणेश चतुर्थी, १९ सप्टेंबर २०१२.</p>
+            <p class="about-swami">॥ श्री स्वामीचरणार्पणमस्तु ॥</p>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Bottom Navigation">
+        <button class="bnav-item active" data-nav="home">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1V9.5"/></svg>
+          <span data-i18n="nav_home">मुखपृष्ठ</span>
+        </button>
+        <button class="bnav-item" data-nav="calendar">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01"/></svg>
+          <span data-i18n="nav_calendar_short">पंचांग</span>
+        </button>
+        <button class="bnav-item" data-nav="seva">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.5 4.5 6 4.5 9a4.5 4.5 0 11-9 0c0-3 2-5.5 4.5-9z"/><path d="M5 20h14"/><path d="M7 17h10"/></svg>
+          <span data-i18n="nav_seva">नित्यसेवा</span>
+        </button>
+        <button class="bnav-item" data-nav="library">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span data-i18n="nav_library">ग्रंथसंग्रह</span>
+        </button>
+        <button class="bnav-item" data-nav="favorites">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          <span data-i18n="nav_favorites">आवडते</span>
+        </button>
+        <button class="bnav-item" data-nav="profile">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span data-i18n="nav_profile">माहिती</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN PREMIUM DEVOTIONAL READER OVERLAY -->
+  <div id="reader-overlay" class="reader-overlay hidden" role="dialog" aria-modal="true" aria-label="Devotional Reader">
+    <div class="reader-topbar" id="reader-topbar">
+      <button id="reader-close-btn" class="icon-btn" aria-label="Close Reader">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="reader-head-info">
+        <div id="reader-category-label" class="reader-cat-label"></div>
+        <div id="reader-title-label" class="reader-title-label"></div>
+      </div>
+      <div class="reader-top-actions">
+        <button id="reader-toc-btn" class="icon-btn" aria-label="Table of Contents" title="अनुक्रमणिका">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </button>
+        <button id="reader-bookmark-btn" class="icon-btn" aria-label="Bookmark Page" title="बुकमार्क">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        </button>
+        <button id="reader-fav-btn" class="icon-btn" aria-label="Favorite Prayer" title="आवडते">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </button>
+        <button id="reader-controls-btn" class="icon-btn" aria-label="Display Settings" title="अक्षर व थीम">
+          <span class="aa-glyph">अअ</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="reader-progress-track">
+      <div class="reader-progress-bar" id="reader-scroll-progress"></div>
+    </div>
+
+    <div id="reader-body" class="reader-body" tabindex="0">
+      <article id="reader-article" class="reader-article">
+        <div class="reader-badge-strip">
+          <div class="reader-meta-pill" id="reader-meta-pill"></div>
+          <span class="reader-lang-pill" id="reader-lang-pill"></span>
+          <span class="reader-source-pill" id="reader-source-pill">मूळ ग्रंथ सामग्री</span>
+        </div>
+        <h1 class="reader-doc-title" id="reader-doc-title"></h1>
+        <p class="reader-doc-subtitle" id="reader-doc-subtitle"></p>
+        <div class="reader-quick-actions" id="reader-quick-actions">
+          <button id="reader-quick-copy-btn" class="btn btn-outline-sm">📋 कॉपी</button>
+          <button id="reader-quick-jaap-btn" class="btn btn-outline-sm hidden">ॐ या मंत्राचा जप करा</button>
+        </div>
+        <div id="reader-disclaimer-box" class="reader-disclaimer-box hidden"></div>
+        <div class="ornament-divider" aria-hidden="true"><span></span><i class="diamond"></i><span></span></div>
+        <div id="reader-text-content" class="reader-text-content"></div>
+        <div id="reader-meaning-box" class="reader-meaning-box hidden"></div>
+        <div id="reader-source-note" class="reader-source-note"></div>
+        <div class="ornament-divider" aria-hidden="true"><span></span><i class="diamond"></i><span></span></div>
+        <div class="reader-end-actions">
+          <button id="reader-mark-seva-btn" class="btn btn-gold hidden">✓ आजची सेवा पूर्ण करा</button>
+          <button id="reader-open-jaap-btn" class="btn btn-outline-sm">ॐ जप माळ सुरू करा</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Reader Display & Audio Drawer -->
+    <div id="reader-settings-drawer" class="reader-drawer hidden">
+      <div class="drawer-row">
+        <span data-i18n="font_size">अक्षर आकार</span>
+        <div class="stepper">
+          <button id="font-dec-btn" class="step-btn" aria-label="Decrease font size">अ-</button>
+          <span id="reader-font-size-val">20px</span>
+          <button id="font-inc-btn" class="step-btn" aria-label="Increase font size">अ+</button>
+        </div>
+      </div>
+      <div class="drawer-row">
+        <span data-i18n="line_spacing">ओळींचे अंतर</span>
+        <div class="stepper">
+          <button id="line-dec-btn" class="step-btn" aria-label="Decrease line spacing">−</button>
+          <span id="reader-line-val">1.95</span>
+          <button id="line-inc-btn" class="step-btn" aria-label="Increase line spacing">+</button>
+        </div>
+      </div>
+      <div class="drawer-row">
+        <span data-i18n="reading_mode">वाचन मोड</span>
+        <div class="btn-group">
+          <button class="mode-chip" id="reader-theme-light">प्रकाश</button>
+          <button class="mode-chip" id="reader-theme-dark">गडद</button>
+          <button class="mode-chip" id="reader-fullscreen-btn" data-i18n="fullscreen">पूर्ण स्क्रीन</button>
+        </div>
+      </div>
+      <div class="drawer-row">
+        <span data-i18n="search_in_book">या पानात शोधा</span>
+        <div class="inline-search-box">
+          <input type="text" id="reader-find-input" class="input-text-sm" placeholder="शब्द शोधा..." />
+          <button id="reader-find-btn" class="btn btn-outline-sm">शोधा</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Honest Audio Read-Aloud Bar (hidden until toggled) -->
+    <div id="reader-audio-bar" class="reader-audio-bar hidden">
+      <div class="audio-info">
+        <strong id="audio-status-title">पठण (Read Aloud)</strong>
+        <span id="audio-status-desc">तयार आहे</span>
+      </div>
+      <div class="audio-controls">
+        <button id="audio-play-btn" class="icon-btn-solid" aria-label="Play or Pause">▶</button>
+        <button id="audio-stop-btn" class="icon-btn" aria-label="Stop">■</button>
+        <select id="audio-rate-select" class="input-select-sm" aria-label="Playback Speed">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+        </select>
+        <button id="audio-close-btn" class="icon-btn" aria-label="Close Audio Bar">✕</button>
+      </div>
+      <div class="audio-bar-progress">
+        <div id="audio-progress-fill" class="audio-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Reader Bottom Action Bar -->
+    <div class="reader-bottom-bar" id="reader-bottom-bar">
+      <button id="reader-prev-btn" class="rbar-btn" aria-label="Previous Prayer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        <span data-i18n="prev">मागील</span>
+      </button>
+      <button id="reader-audio-toggle-btn" class="rbar-btn" aria-label="Audio Read Aloud">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+        <span data-i18n="audio">पठण</span>
+      </button>
+      <button id="reader-copy-btn" class="rbar-btn" aria-label="Copy Text">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        <span data-i18n="copy">कॉपी</span>
+      </button>
+      <button id="reader-share-btn" class="rbar-btn" aria-label="Share Prayer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        <span data-i18n="share">शेअर</span>
+      </button>
+      <button id="reader-next-btn" class="rbar-btn" aria-label="Next Prayer">
+        <span data-i18n="next">पुढील</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- Reader TOC Side Sheet -->
+    <div id="reader-toc-sheet" class="sheet-overlay hidden">
+      <div class="sheet-panel">
+        <div class="sheet-header">
+          <h3 data-i18n="toc_title">अनुक्रमणिका</h3>
+          <button id="close-toc-sheet-btn" class="icon-btn">✕</button>
+        </div>
+        <div id="reader-toc-list" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Floating Exit Pill -->
+    <button id="exit-fullscreen-btn" class="fullscreen-exit-pill hidden">✕ पूर्ण स्क्रीन बंद करा</button>
+  </div>
+
+  <!-- GLOBAL SEARCH MODAL -->
+  <div id="search-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Global Search">
+    <div class="modal-panel modal-tall">
+      <div class="search-modal-header">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="global-search-input" placeholder="आरती, स्तोत्र, मंत्र, देवतेचे नाव किंवा मजकूर शोधा..." autocomplete="off" />
+        <button id="close-search-btn" class="icon-btn" aria-label="Close Search">✕</button>
+      </div>
+      <div class="search-suggestions" id="search-suggestions">
+        <button class="suggest-chip" data-q="गायत्री">गायत्री</button>
+        <button class="suggest-chip" data-q="स्वामी समर्थ">स्वामी समर्थ</button>
+        <button class="suggest-chip" data-q="महामृत्युंजय">महामृत्युंजय</button>
+        <button class="suggest-chip" data-q="हनुमान">हनुमान</button>
+        <button class="suggest-chip" data-q="धन्वन्तरी">धन्वन्तरी</button>
+        <button class="suggest-chip" data-q="रामरक्षा">रामरक्षा</button>
+        <button class="suggest-chip" data-q="नवनाग">नवनाग</button>
+        <button class="suggest-chip" data-q="Gayatri">Gayatri</button>
+        <button class="suggest-chip" data-q="विधी">विधी</button>
+        <button class="suggest-chip" data-q="पसायदान">पसायदान</button>
+      </div>
+      <div id="recent-searches-wrap" class="recent-searches-wrap hidden">
+        <div class="recent-searches-head">
+          <span>अलीकडील शोध</span>
+          <button id="clear-recent-searches-btn" class="btn-link" style="font-size:0.74rem;">साफ करा</button>
+        </div>
+        <div id="recent-searches-list" class="recent-searches-list"></div>
+      </div>
+      <div id="search-results-container" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL (Customize Seva / Reminders / Edit Profile / Confirm) -->
+  <div id="generic-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="sheet-header">
+        <h3 id="generic-modal-title"></h3>
+        <button id="close-generic-modal-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="generic-modal-body" class="modal-body"></div>
+      <div id="generic-modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Celebration Overlay for Mantra Jaap Completion -->
+  <div id="celebration-overlay" class="celebration-overlay hidden" role="dialog" aria-modal="true">
+    <div class="celebration-card">
+      <div class="celebration-icon">🙏</div>
+      <h2>॥ जप संकल्प पूर्ण ॥</h2>
+      <p id="celebration-text">तुम्ही १०८ जप पूर्ण केले!</p>
+      <p class="celebration-sub">॥ श्री स्वामीचरणार्पणमस्तु ॥</p>
+      <button id="celebration-close-btn" class="btn btn-gold">धन्यवाद</button>
+    </div>
+  </div>
+
+  <script src="./panchang.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "NITYASEVA — नित्यसेवा",
+  "short_name": "NITYASEVA",
+  "description": "रोजच्या उपासनेचा एक सुंदर डिजिटल साथी — नित्यसेवा (श्री स्वामी समर्थ केंद्र, बाजार वाहेगाव.)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF9EF",
+  "theme_color": "#E87522",
+  "orientation": "portrait-primary",
+  "lang": "mr",
+  "icons": [
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

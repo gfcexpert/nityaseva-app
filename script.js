@@ -6865,18 +6865,84 @@ function initEvents() {
   $('#profile-attach-pdf-btn')?.addEventListener('click', () => {
     pickAndSaveLocalPdf(null);
   });
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    $('#install-pwa-btn').classList.remove('hidden');
-  });
-  $('#install-pwa-btn').addEventListener('click', async () => {
+
+  const installCard = $('#install-card');
+  const btnInstallApp = $('#btn-install-app');
+  const iosInstallHint = $('#ios-install-hint');
+  const profileInstallBtn = $('#install-pwa-btn');
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  const isIosSafari = () => {
+    const ua = window.navigator.userAgent || '';
+    const isIos =
+      /iphone|ipad|ipod/i.test(ua) ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+    return isIos && isSafari;
+  };
+
+  const hideInstallUi = () => {
+    installCard?.classList.add('hidden');
+    iosInstallHint?.classList.add('hidden');
+    profileInstallBtn?.classList.add('hidden');
+  };
+
+  const showNativeInstallUi = () => {
+    if (isStandalone()) {
+      hideInstallUi();
+      return;
+    }
+    iosInstallHint?.classList.add('hidden');
+    btnInstallApp?.classList.remove('hidden');
+    installCard?.classList.remove('hidden');
+    profileInstallBtn?.classList.remove('hidden');
+  };
+
+  const triggerPwaInstall = async () => {
     if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
+    const { outcome } = await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    $('#install-pwa-btn').classList.add('hidden');
+    if (outcome === 'accepted') {
+      hideInstallUi();
+      showToast('नित्यसेवा अॅप इन्स्टॉल होत आहे');
+    } else {
+      // One-shot prompt event is consumed; hide until browser fires a new one.
+      hideInstallUi();
+    }
+  };
+
+  if (isStandalone()) {
+    hideInstallUi();
+  } else if (isIosSafari()) {
+    btnInstallApp?.classList.add('hidden');
+    iosInstallHint?.classList.remove('hidden');
+    installCard?.classList.remove('hidden');
+  } else if (deferredInstallPrompt) {
+    showNativeInstallUi();
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    if (isStandalone()) {
+      hideInstallUi();
+      return;
+    }
+    deferredInstallPrompt = e;
+    showNativeInstallUi();
   });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hideInstallUi();
+    showToast('नित्यसेवा अॅप यशस्वीरित्या इन्स्टॉल झाले');
+  });
+
+  btnInstallApp?.addEventListener('click', triggerPwaInstall);
+  profileInstallBtn?.addEventListener('click', triggerPwaInstall);
 
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {

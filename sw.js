@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nityaseva-v8';
+const CACHE_NAME = 'nityaseva-v9';
 const ASSETS = [
   './',
   './index.html',

@@ -5614,7 +5614,12 @@ async function openReader(id, scrollPct = 0, highlightQuery = '') {
 
   $('#reader-category-label').textContent = cat ? `${cat.icon} ${cat.name}` : BOOK_INFO.title;
   $('#reader-title-label').textContent = item.title;
-  $('#reader-meta-pill').textContent = `${TYPE_LABELS[item.type] || ''} • मूळ पान क्र. ${item.bookPages} • PDF पान ${toMarathiDigits(item.pdfPageStart)}${item.pdfPageEnd > item.pdfPageStart ? '–' + toMarathiDigits(item.pdfPageEnd) : ''}`;
+  const metaPill = $('#reader-meta-pill');
+  if (metaPill) {
+    const typeLabel = (TYPE_LABELS[item.type] || '').trim();
+    metaPill.textContent = typeLabel;
+    metaPill.classList.toggle('hidden', !typeLabel);
+  }
   const langPill = $('#reader-lang-pill');
   if (langPill) langPill.textContent = LANG_LABELS[item.language] || 'मराठी / संस्कृत';
   const srcPill = $('#reader-source-pill');
@@ -5641,15 +5646,11 @@ async function openReader(id, scrollPct = 0, highlightQuery = '') {
     }
   }
 
-  // Verified Meaning Box (shown ONLY when verified in item metadata)
+  // Meaning / note box removed from reader view
   const meanBox = $('#reader-meaning-box');
   if (meanBox) {
-    if (item.meaning || item.note) {
-      meanBox.innerHTML = `${item.meaning ? `<strong>अर्थ / भावार्थ (संक्षिप्त):</strong> ${escapeHtml(item.meaning)}` : ''}${item.note ? `<div style="margin-top:${item.meaning ? '8px' : '0'};font-size:0.8rem;"><strong>टीप:</strong> ${escapeHtml(item.note)}</div>` : ''}`;
-      meanBox.classList.remove('hidden');
-    } else {
-      meanBox.classList.add('hidden');
-    }
+    meanBox.innerHTML = '';
+    meanBox.classList.add('hidden');
   }
 
   const effectiveText = getEffectiveText(item);

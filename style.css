@@ -1524,9 +1524,11 @@ input:checked + .slider::before { transform: translateX(20px); background: #fff;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+  justify-content: flex-start;
   margin-bottom: 10px;
 }
 .reader-badge-strip .reader-meta-pill { margin-bottom: 0; }
+.reader-badge-strip .reader-meta-pill:empty { display: none; }
 .reader-lang-pill, .reader-source-pill {
   display: inline-block;
   font-size: 0.7rem;
@@ -1560,6 +1562,7 @@ input:checked + .slider::before { transform: translateX(20px); background: #fff;
   line-height: 1.5;
 }
 .reader-meaning-box {
+  display: none !important;
   margin-top: 16px;
   padding: 12px 14px;
   border-radius: 10px;

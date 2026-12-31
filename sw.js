@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nityaseva-v11';
+const CACHE_NAME = 'nityaseva-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -33,6 +33,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  let reqUrl;
+  try {
+    reqUrl = new URL(event.request.url);
+  } catch {
+    return;
+  }
+  // Do not intercept cross-origin requests (e.g., Google Fonts) into app fallback cache
+  if (reqUrl.origin !== self.location.origin) return;
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -44,7 +53,12 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => {
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return Response.error();
+        });
     })
   );
 });

@@ -4839,9 +4839,87 @@ let cachedPdfObjectUrl = null;
 let cachedPdfName = null;
 let audioState = { speaking: false, paused: false, utterance: null, progressTimer: null, startTime: 0, estDuration: 0 };
 
+function safeStorageGet(key) {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key, val) {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    localStorage.setItem(key, val);
+    return true;
+  } catch (e) {
+    console.warn('Could not save state:', e);
+    return false;
+  }
+}
+
+function safeStorageRemove(key) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.removeItem(key);
+  } catch {}
+}
+
+function debounce(fn, wait = 180) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
+
+const _chunkJobs = new Map();
+function renderHtmlChunks(container, htmlItems, chunkSize = 20, jobKey = 'default') {
+  if (!container) return;
+  const jobId = (_chunkJobs.get(jobKey) || 0) + 1;
+  _chunkJobs.set(jobKey, jobId);
+
+  if (htmlItems.length <= chunkSize) {
+    container.innerHTML = htmlItems.join('');
+    return;
+  }
+
+  container.innerHTML = htmlItems.slice(0, chunkSize).join('');
+  let idx = chunkSize;
+  const step = () => {
+    if (_chunkJobs.get(jobKey) !== jobId) return;
+    const end = Math.min(htmlItems.length, idx + chunkSize);
+    container.insertAdjacentHTML('beforeend', htmlItems.slice(idx, end).join(''));
+    idx = end;
+    if (idx < htmlItems.length) {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
+      else setTimeout(step, 0);
+    }
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
+  else setTimeout(step, 0);
+}
+
+const _searchHayCache = new Map();
+function getCachedItemTextLower(item) {
+  const txt = getEffectiveText(item) || '';
+  const prev = _searchHayCache.get(item.id);
+  if (prev && prev.raw === txt) return prev;
+  const cleanFirstLine = txt.replace(/##\s*/g, '').replace(/\n+/g, ' ').trim();
+  const entry = {
+    raw: txt,
+    lower: txt.toLowerCase(),
+    metaLower: `${item.title} ${item.titleEn || ''} ${item.subtitle || ''}`.toLowerCase(),
+    previewLine: cleanFirstLine
+  };
+  _searchHayCache.set(item.id, entry);
+  return entry;
+}
+
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = safeStorageGet(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const def = defaultState();
@@ -4870,11 +4948,7 @@ function loadState() {
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.warn('Could not save state:', e);
-  }
+  safeStorageSet(STORAGE_KEY, JSON.stringify(state));
 }
 
 /* ==========================================================
@@ -4919,9 +4993,11 @@ function showToast(msg, duration = 2400) {
 }
 
 function haptic(ms = 18) {
-  if (state.settings.haptics && typeof navigator.vibrate === 'function') {
-    try { navigator.vibrate(ms); } catch {}
-  }
+  try {
+    if (state.settings.haptics && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(ms);
+    }
+  } catch {}
 }
 
 function calcStreak() {
@@ -5323,16 +5399,17 @@ function renderMantras() {
     : MANTRA_GROUPS.filter((g) => g.id === currentMantraGroup);
 
   let totalShown = 0;
-  const html = groupsToShow.map((grp) => {
+  const sections = [];
+  for (const grp of groupsToShow) {
     const items = CONTENT_ITEMS.filter((it) => {
       if (it.mantraGroup !== grp.id) return false;
       if (!q) return true;
-      const hay = `${it.title} ${it.titleEn || ''} ${it.subtitle || ''} ${getEffectiveText(it)}`.toLowerCase();
-      return hay.includes(q);
+      const cached = getCachedItemTextLower(it);
+      return cached.metaLower.includes(q) || cached.lower.includes(q);
     });
-    if (!items.length) return '';
+    if (!items.length) continue;
     totalShown += items.length;
-    return `
+    sections.push(`
       <div class="mantra-group-section">
         <div class="mantra-group-header">
           <h3 class="mantra-group-title">${grp.icon} ${grp.code}. ${escapeHtml(state.settings.lang === 'en' ? grp.titleEn : grp.title)}</h3>
@@ -5341,7 +5418,7 @@ function renderMantras() {
         <div class="list-stack">
           ${items.map((it) => {
             const isFav = state.favorites.includes(it.id);
-            const firstLine = (getEffectiveText(it) || '').replace(/##\s*/g, '').replace(/\n+/g, ' ').trim();
+            const firstLine = getCachedItemTextLower(it).previewLine;
             return `
               <div class="item-card">
                 <button class="item-main" data-open-item="${escapeHtml(it.id)}">
@@ -5363,12 +5440,14 @@ function renderMantras() {
           }).join('')}
         </div>
       </div>
-    `;
-  }).join('');
+    `);
+  }
 
-  container.innerHTML = totalShown
-    ? html
-    : `<div class="empty-state"><div class="empty-icon">🔍</div><h4>कोणताही मंत्र आढळला नाही</h4><p>कृपया दुसरा शब्द किंवा गट निवडून पहा.</p></div>`;
+  if (totalShown) {
+    renderHtmlChunks(container, sections, 2, 'mantras');
+  } else {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h4>कोणताही मंत्र आढळला नाही</h4><p>कृपया दुसरा शब्द किंवा गट निवडून पहा.</p></div>`;
+  }
 }
 
 /* ==========================================================
@@ -5412,9 +5491,11 @@ function renderLibrary() {
     catContainer.classList.add('hidden');
     filtContainer.classList.remove('hidden');
     const filtered = CONTENT_ITEMS.filter((i) => i.type === currentLibraryFilter);
-    filtContainer.innerHTML = filtered.length
-      ? filtered.map((it) => createItemCard(it)).join('')
-      : `<div class="empty-state"><div class="empty-icon">📚</div><h4>या प्रकारातील नोंदी आढळल्या नाहीत</h4></div>`;
+    if (filtered.length) {
+      renderHtmlChunks(filtContainer, filtered.map((it) => createItemCard(it)), 18, 'library-filtered');
+    } else {
+      filtContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">📚</div><h4>या प्रकारातील नोंदी आढळल्या नाहीत</h4></div>`;
+    }
   }
 }
 
@@ -5428,7 +5509,7 @@ function renderCategoryDetail(catId) {
     <h1>${escapeHtml(state.settings.lang === 'en' ? cat.nameEn : cat.name)}</h1>
     <p>${escapeHtml(cat.desc)}</p>
   `;
-  $('#category-detail-list').innerHTML = items.map((it) => createItemCard(it)).join('');
+  renderHtmlChunks($('#category-detail-list'), items.map((it) => createItemCard(it)), 18, 'category-detail');
 }
 
 /* ==========================================================
@@ -5800,20 +5881,26 @@ function renderTocSheet() {
    Never fakes audio playback; honestly reports voice status.
    ========================================================== */
 function findDevanagariVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
-  return (
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('mr')) ||
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('hi')) ||
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('sa')) ||
-    null
-  );
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return (
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('mr')) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('hi')) ||
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('sa')) ||
+      null
+    );
+  } catch {
+    return null;
+  }
 }
 
 function stopAudio() {
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch {}
-  }
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {}
   clearInterval(audioState.progressTimer);
   audioState.speaking = false;
   audioState.paused = false;
@@ -5828,7 +5915,7 @@ function toggleAudioBar() {
   const isHidden = bar.classList.contains('hidden');
   bar.classList.toggle('hidden', !isHidden);
   if (isHidden) {
-    if (!('speechSynthesis' in window)) {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
       $('#audio-status-title').textContent = 'ऑडिओ पठण उपलब्ध नाही';
       $('#audio-status-desc').textContent = 'या ब्राउझरमध्ये Speech Synthesis समर्थित नाही. कोणताही बनावट ऑडिओ जोडलेला नाही.';
       $('#audio-play-btn').disabled = true;
@@ -5849,29 +5936,42 @@ function toggleAudioBar() {
 }
 
 function playPauseAudio() {
-  if (!('speechSynthesis' in window) || !currentReaderId) {
+  if (!('speechSynthesis' in window) || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined' || !currentReaderId) {
     showToast('या डिव्हाइसवर ऑडिओ पठण उपलब्ध नाही');
     return;
   }
   const synth = window.speechSynthesis;
-  if (audioState.speaking && !audioState.paused) {
-    synth.pause();
-    audioState.paused = true;
-    $('#audio-play-btn').textContent = '▶';
-    $('#audio-status-desc').textContent = 'थांबवले आहे (Paused)';
-    return;
-  }
-  if (audioState.speaking && audioState.paused) {
-    synth.resume();
-    audioState.paused = false;
-    $('#audio-play-btn').textContent = '⏸';
-    $('#audio-status-desc').textContent = 'वाचन सुरू आहे...';
+  try {
+    if (audioState.speaking && !audioState.paused) {
+      synth.pause();
+      audioState.paused = true;
+      $('#audio-play-btn').textContent = '▶';
+      $('#audio-status-desc').textContent = 'थांबवले आहे (Paused)';
+      return;
+    }
+    if (audioState.speaking && audioState.paused) {
+      synth.resume();
+      audioState.paused = false;
+      $('#audio-play-btn').textContent = '⏸';
+      $('#audio-status-desc').textContent = 'वाचन सुरू आहे...';
+      return;
+    }
+  } catch {
+    stopAudio();
+    showToast('ऑडिओ नियंत्रणात त्रुटी आली');
     return;
   }
 
   const item = getItem(currentReaderId);
+  if (!item) return;
   const text = `${item.title}। ${getEffectiveText(item).replace(/##\s*/g, '').replace(/[•|]/g, ' ')}`;
-  const utter = new SpeechSynthesisUtterance(text);
+  let utter;
+  try {
+    utter = new SpeechSynthesisUtterance(text);
+  } catch {
+    showToast('या डिव्हाइसवर ऑडिओ पठण उपलब्ध नाही');
+    return;
+  }
   const voice = findDevanagariVoice();
   if (voice) utter.voice = voice;
   utter.lang = voice ? voice.lang : 'mr-IN';
@@ -5889,20 +5989,27 @@ function playPauseAudio() {
     audioState.progressTimer = setInterval(() => {
       if (!audioState.paused) {
         const pct = Math.min(99, ((Date.now() - audioState.startTime) / audioState.estDuration) * 100);
-        $('#audio-progress-fill').style.width = `${pct}%`;
+        const fill = $('#audio-progress-fill');
+        if (fill) fill.style.width = `${pct}%`;
       }
     }, 300);
   };
   utter.onend = () => {
     stopAudio();
     $('#audio-status-desc').textContent = 'पठण पूर्ण झाले';
-    $('#audio-progress-fill').style.width = '100%';
+    const fill = $('#audio-progress-fill');
+    if (fill) fill.style.width = '100%';
   };
   utter.onerror = () => {
     stopAudio();
     $('#audio-status-desc').textContent = 'ऑडिओ आवाज उपलब्ध नाही';
   };
-  synth.speak(utter);
+  try {
+    synth.speak(utter);
+  } catch {
+    stopAudio();
+    $('#audio-status-desc').textContent = 'ऑडिओ आवाज उपलब्ध नाही';
+  }
 }
 
 /* ==========================================================
@@ -6021,19 +6128,21 @@ function runGlobalSearch(rawQuery) {
     return;
   }
   const ql = q.toLowerCase();
+  const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hlRegex = new RegExp(`(${safeQ})`, 'gi');
   const hits = [];
   for (const item of CONTENT_ITEMS) {
     const cat = getCategory(item.categoryId);
     const mGrp = item.mantraGroup ? MANTRA_GROUPS.find((g) => g.id === item.mantraGroup) : null;
-    const fullText = getEffectiveText(item);
+    const cached = getCachedItemTextLower(item);
+    const fullText = cached.raw;
     const meta = getContentMeta(item);
-    const hayTitle = `${item.title} ${item.titleEn || ''} ${item.subtitle || ''} ${cat ? cat.name + ' ' + cat.nameEn : ''} ${mGrp ? mGrp.title + ' ' + mGrp.titleEn : ''} ${TYPE_LABELS[item.type] || ''} ${LANG_LABELS[item.language] || ''} ${meta.contentTypeLabel}`.toLowerCase();
+    const hayTitle = `${cached.metaLower} ${cat ? cat.name + ' ' + cat.nameEn : ''} ${mGrp ? mGrp.title + ' ' + mGrp.titleEn : ''} ${TYPE_LABELS[item.type] || ''} ${LANG_LABELS[item.language] || ''} ${meta.contentTypeLabel}`.toLowerCase();
     const extraMeta = `${item.meaning || ''} ${item.note || ''}`;
-    const hayBody = `${fullText}\n${extraMeta}`.toLowerCase();
 
     const titleMatch = hayTitle.includes(ql);
-    const fullTextIdx = fullText.toLowerCase().indexOf(ql);
-    const extraIdx = extraMeta.toLowerCase().indexOf(ql);
+    const fullTextIdx = cached.lower.indexOf(ql);
+    const extraIdx = extraMeta ? extraMeta.toLowerCase().indexOf(ql) : -1;
     const bodyMatch = fullTextIdx >= 0 || extraIdx >= 0;
 
     if (titleMatch || bodyMatch) {
@@ -6047,8 +6156,7 @@ function runGlobalSearch(rawQuery) {
         const end = Math.min(extraMeta.length, extraIdx + q.length + 72);
         preview = (start > 0 ? '…' : '') + extraMeta.slice(start, end).replace(/\n+/g, ' ') + (end < extraMeta.length ? '…' : '');
       }
-      const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const highlighted = escapeHtml(preview).replace(new RegExp(`(${safeQ})`, 'gi'), '<mark>$1</mark>');
+      const highlighted = escapeHtml(preview).replace(hlRegex, '<mark>$1</mark>');
       hits.push({ item, cat, mGrp, meta, score: titleMatch ? 2 : 1, highlighted });
     }
   }
@@ -6058,13 +6166,14 @@ function runGlobalSearch(rawQuery) {
     box.innerHTML = `<div class="empty-state"><div class="empty-icon">🙏</div><h4>“${escapeHtml(q)}” साठी काही आढळले नाही</h4><p>कृपया देवतेचे नाव, मंत्र, स्तोत्र किंवा दुसरा शब्द वापरून पहा.</p></div>`;
     return;
   }
-  box.innerHTML = hits.map(({ item, cat, mGrp, meta, highlighted }) => `
+  const hitHtml = hits.map(({ item, cat, mGrp, meta, highlighted }) => `
     <button class="search-hit" data-search-open="${escapeHtml(item.id)}" data-search-q="${escapeHtml(q)}">
       <div class="search-hit-meta">${cat ? cat.icon + ' ' + escapeHtml(cat.name) : ''}${mGrp ? ' › ' + escapeHtml(mGrp.title) : ''} • ${escapeHtml(TYPE_LABELS[item.type] || '')} • मूळ पान ${escapeHtml(item.bookPages)} • PDF ${toMarathiDigits(item.pdfPageStart)}${item.pdfPageEnd > item.pdfPageStart ? '–' + toMarathiDigits(item.pdfPageEnd) : ''} • <span class="audit-inline-tag tag-${escapeHtml(meta.contentType)}">${escapeHtml(meta.contentTypeLabel)}</span></div>
       <div class="search-hit-title">${escapeHtml(item.title)}</div>
       <div class="search-hit-preview">${highlighted}</div>
     </button>
-  `).join('');
+  `);
+  renderHtmlChunks(box, hitHtml, 20, 'global-search');
 }
 
 /* ==========================================================
@@ -6463,9 +6572,10 @@ function initEvents() {
     renderRecentSearches();
     showToast('अलीकडील शोध साफ केले');
   });
+  const debouncedMantraRender = debounce(() => renderMantras(), 160);
   $('#mantra-inline-search')?.addEventListener('input', (e) => {
     currentMantraSearch = e.target.value;
-    renderMantras();
+    debouncedMantraRender();
   });
   $$('#mantra-group-chips .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -6523,7 +6633,8 @@ function initEvents() {
     setTimeout(() => $('#global-search-input').focus(), 60);
   });
   $('#close-search-btn').addEventListener('click', () => $('#search-modal').classList.add('hidden'));
-  $('#global-search-input').addEventListener('input', (e) => runGlobalSearch(e.target.value));
+  const debouncedGlobalSearch = debounce((val) => runGlobalSearch(val), 180);
+  $('#global-search-input').addEventListener('input', (e) => debouncedGlobalSearch(e.target.value));
   $('#search-modal').addEventListener('click', (e) => { if (e.target === $('#search-modal')) $('#search-modal').classList.add('hidden'); });
 
   // Generic modal close
@@ -6847,7 +6958,7 @@ function initEvents() {
       '<button id="confirm-wipe-all" class="btn btn-danger-sm">हो, सर्व साफ करा</button>'
     );
     $('#confirm-wipe-all').onclick = async () => {
-      localStorage.removeItem(STORAGE_KEY);
+      safeStorageRemove(STORAGE_KEY);
       await PdfStore.remove();
       if (cachedPdfObjectUrl) URL.revokeObjectURL(cachedPdfObjectUrl);
       cachedPdfObjectUrl = null;
@@ -7029,6 +7140,67 @@ function renderSpecialDayHtml(pData, headingLabel) {
   `;
 }
 
+const _panchangJobs = new Map();
+function warmPanchangRangeAsync(fromY, fromM, fromD, city, totalDays, jobKey, onDone) {
+  const NP = window.NityaPanchang;
+  if (!NP) return;
+  const jobId = (_panchangJobs.get(jobKey) || 0) + 1;
+  _panchangJobs.set(jobKey, jobId);
+  let offset = 0;
+  const batchSize = 6;
+  const tick = () => {
+    if (_panchangJobs.get(jobKey) !== jobId) return;
+    const end = Math.min(totalDays, offset + batchSize);
+    for (let i = offset; i <= end; i++) {
+      const dt = NP.addDays(fromY, fromM, fromD, i);
+      NP.getFullPanchang(dt.y, dt.m, dt.d, city);
+    }
+    offset = end + 1;
+    if (offset <= totalDays) {
+      setTimeout(tick, 0);
+    } else {
+      onDone();
+    }
+  };
+  setTimeout(tick, 0);
+}
+
+function paintHomeUpcomingCards(upcoming) {
+  const NP = window.NityaPanchang;
+  if (!NP) return;
+  const nextFest = upcoming.find((e) => e.category === 'festival' && e.importance === 'high') || upcoming.find((e) => e.category === 'festival');
+  const nextVrat = upcoming.find((e) => e.category === 'vrat');
+
+  const festCard = $('#home-next-festival-card');
+  if (festCard) {
+    if (nextFest) {
+      const daysTxt = nextFest.daysRemaining === 0 ? 'आज!' : `${NP.toMr(nextFest.daysRemaining)} दिवस बाकी`;
+      festCard.innerHTML = `
+        <span class="um-label">🎉 आगामी सण • ${daysTxt}</span>
+        <strong class="um-title">${escapeHtml(nextFest.name)}</strong>
+        <span class="um-meta">${NP.toMr(nextFest.day)} ${escapeHtml(nextFest.monthNameMr)} • ${escapeHtml(nextFest.weekdayMr)}</span>`;
+      festCard.onclick = () => openCalendarDateDetail(nextFest.year, nextFest.month, nextFest.day);
+    } else {
+      festCard.innerHTML = `<span class="um-label">आगामी सण</span><strong class="um-title">दिनदर्शिका पहा</strong>`;
+      festCard.onclick = () => navigate('calendar');
+    }
+  }
+  const vratCard = $('#home-next-vrat-card');
+  if (vratCard) {
+    if (nextVrat) {
+      const daysTxt = nextVrat.daysRemaining === 0 ? 'आज!' : `${NP.toMr(nextVrat.daysRemaining)} दिवस बाकी`;
+      vratCard.innerHTML = `
+        <span class="um-label">🙏 पुढील व्रत • ${daysTxt}</span>
+        <strong class="um-title">${escapeHtml(nextVrat.name)}</strong>
+        <span class="um-meta">${NP.toMr(nextVrat.day)} ${escapeHtml(nextVrat.monthNameMr)} • ${escapeHtml(nextVrat.weekdayMr)}</span>`;
+      vratCard.onclick = () => openCalendarDateDetail(nextVrat.year, nextVrat.month, nextVrat.day);
+    } else {
+      vratCard.innerHTML = `<span class="um-label">पुढील व्रत</span><strong class="um-title">दिनदर्शिका पहा</strong>`;
+      vratCard.onclick = () => navigate('calendar');
+    }
+  }
+}
+
 function renderHomePanchang() {
   const NP = window.NityaPanchang;
   if (!NP) return;
@@ -7070,38 +7242,20 @@ function renderHomePanchang() {
     `;
   }
 
-  // Upcoming Festival & Next Vrat
-  const upcoming = NP.getUpcomingEvents(now.getFullYear(), now.getMonth() + 1, now.getDate(), city, 120);
-  const nextFest = upcoming.find((e) => e.category === 'festival' && e.importance === 'high') || upcoming.find((e) => e.category === 'festival');
-  const nextVrat = upcoming.find((e) => e.category === 'vrat');
-
-  const festCard = $('#home-next-festival-card');
-  if (festCard) {
-    if (nextFest) {
-      const daysTxt = nextFest.daysRemaining === 0 ? 'आज!' : `${NP.toMr(nextFest.daysRemaining)} दिवस बाकी`;
-      festCard.innerHTML = `
-        <span class="um-label">🎉 आगामी सण • ${daysTxt}</span>
-        <strong class="um-title">${escapeHtml(nextFest.name)}</strong>
-        <span class="um-meta">${NP.toMr(nextFest.day)} ${escapeHtml(nextFest.monthNameMr)} • ${escapeHtml(nextFest.weekdayMr)}</span>`;
-      festCard.onclick = () => openCalendarDateDetail(nextFest.year, nextFest.month, nextFest.day);
-    } else {
-      festCard.innerHTML = `<span class="um-label">आगामी सण</span><strong class="um-title">दिनदर्शिका पहा</strong>`;
-      festCard.onclick = () => navigate('calendar');
-    }
-  }
-  const vratCard = $('#home-next-vrat-card');
-  if (vratCard) {
-    if (nextVrat) {
-      const daysTxt = nextVrat.daysRemaining === 0 ? 'आज!' : `${NP.toMr(nextVrat.daysRemaining)} दिवस बाकी`;
-      vratCard.innerHTML = `
-        <span class="um-label">🙏 पुढील व्रत • ${daysTxt}</span>
-        <strong class="um-title">${escapeHtml(nextVrat.name)}</strong>
-        <span class="um-meta">${NP.toMr(nextVrat.day)} ${escapeHtml(nextVrat.monthNameMr)} • ${escapeHtml(nextVrat.weekdayMr)}</span>`;
-      vratCard.onclick = () => openCalendarDateDetail(nextVrat.year, nextVrat.month, nextVrat.day);
-    } else {
-      vratCard.innerHTML = `<span class="um-label">पुढील व्रत</span><strong class="um-title">दिनदर्शिका पहा</strong>`;
-      vratCard.onclick = () => navigate('calendar');
-    }
+  // Upcoming Festival & Next Vrat (memoized instant hit or non-blocking chunked warm)
+  const y0 = now.getFullYear();
+  const m0 = now.getMonth() + 1;
+  const d0 = now.getDate();
+  if (typeof NP.isUpcomingCached === 'function' && NP.isUpcomingCached(y0, m0, d0, city, 120)) {
+    paintHomeUpcomingCards(NP.getUpcomingEvents(y0, m0, d0, city, 120));
+  } else {
+    const festCard = $('#home-next-festival-card');
+    const vratCard = $('#home-next-vrat-card');
+    if (festCard && !festCard.innerHTML.trim()) festCard.innerHTML = `<span class="um-label">🎉 आगामी सण</span><strong class="um-title">लोड होत आहे...</strong>`;
+    if (vratCard && !vratCard.innerHTML.trim()) vratCard.innerHTML = `<span class="um-label">🙏 पुढील व्रत</span><strong class="um-title">लोड होत आहे...</strong>`;
+    warmPanchangRangeAsync(y0, m0, d0, city, 120, 'home-upcoming', () => {
+      paintHomeUpcomingCards(NP.getUpcomingEvents(y0, m0, d0, city, 120));
+    });
   }
 }
 
@@ -7233,32 +7387,43 @@ function renderCalendar() {
   const selectedP = NP.getFullPanchang(calState.selectedY, calState.selectedM, calState.selectedD, city);
 
   if (calState.mode === 'month') {
-    const cells = NP.getMonthGrid(calState.viewYear, calState.viewMonth, city);
-    gridWrap.innerHTML = `
-      <div class="cal-weekdays">
-        ${NP.WEEKDAYS_SHORT_MR.map((w, i) => `<div class="cal-wd-head ${i === 0 ? 'is-sun' : ''}">${w}</div>`).join('')}
-      </div>
-      <div class="cal-month-grid">
-        ${cells.map((cell) => {
-          if (cell.empty) return `<div class="cal-cell is-empty"></div>`;
-          const p = cell.panchang;
-          const isToday = p.dateKey === todayDk;
-          const isSel = p.dateKey === selDk;
-          const hasFest = p.events.some((e) => e.category === 'festival');
-          const hasVrat = p.events.some((e) => e.category === 'vrat');
-          const hasTithi = p.events.some((e) => e.category === 'tithi' && e.id !== 'adhik-maas-note');
-          return `
-            <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" data-cal-day="${p.gregorian.year}-${p.gregorian.month}-${p.gregorian.day}">
-              <span class="cal-cell-num">${NP.toMr(p.gregorian.day)}</span>
-              <span class="cal-cell-tithi">${escapeHtml(p.tithi.name)}</span>
-              <div class="cal-cell-dots">
-                ${hasFest ? '<i class="dot-fest"></i>' : ''}
-                ${hasVrat ? '<i class="dot-vrat"></i>' : ''}
-                ${hasTithi ? '<i class="dot-tithi"></i>' : ''}
-              </div>
-            </button>`;
-        }).join('')}
-      </div>`;
+    const paintMonthGrid = () => {
+      const cells = NP.getMonthGrid(calState.viewYear, calState.viewMonth, city);
+      gridWrap.innerHTML = `
+        <div class="cal-weekdays">
+          ${NP.WEEKDAYS_SHORT_MR.map((w, i) => `<div class="cal-wd-head ${i === 0 ? 'is-sun' : ''}">${w}</div>`).join('')}
+        </div>
+        <div class="cal-month-grid">
+          ${cells.map((cell) => {
+            if (cell.empty) return `<div class="cal-cell is-empty"></div>`;
+            const p = cell.panchang;
+            const isToday = p.dateKey === todayDk;
+            const isSel = p.dateKey === selDk;
+            const hasFest = p.events.some((e) => e.category === 'festival');
+            const hasVrat = p.events.some((e) => e.category === 'vrat');
+            const hasTithi = p.events.some((e) => e.category === 'tithi' && e.id !== 'adhik-maas-note');
+            return `
+              <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" data-cal-day="${p.gregorian.year}-${p.gregorian.month}-${p.gregorian.day}">
+                <span class="cal-cell-num">${NP.toMr(p.gregorian.day)}</span>
+                <span class="cal-cell-tithi">${escapeHtml(p.tithi.name)}</span>
+                <div class="cal-cell-dots">
+                  ${hasFest ? '<i class="dot-fest"></i>' : ''}
+                  ${hasVrat ? '<i class="dot-vrat"></i>' : ''}
+                  ${hasTithi ? '<i class="dot-tithi"></i>' : ''}
+                </div>
+              </button>`;
+          }).join('')}
+        </div>`;
+    };
+    if (typeof NP.isMonthGridCached === 'function' && NP.isMonthGridCached(calState.viewYear, calState.viewMonth, city)) {
+      paintMonthGrid();
+    } else {
+      const daysInMonth = new Date(calState.viewYear, calState.viewMonth, 0).getDate();
+      gridWrap.innerHTML = `<div class="cal-loading-note">महिना दिनदर्शिका तयार होत आहे...</div>`;
+      warmPanchangRangeAsync(calState.viewYear, calState.viewMonth, 1, city, daysInMonth - 1, 'cal-month', () => {
+        if (currentView === 'calendar' && calState.mode === 'month') paintMonthGrid();
+      });
+    }
   } else if (calState.mode === 'week') {
     const baseDt = new Date(Date.UTC(calState.selectedY, calState.selectedM - 1, calState.selectedD));
     const startOffset = -baseDt.getUTCDay(); // Sunday..Saturday
@@ -7308,15 +7473,41 @@ function renderCalendar() {
   $('#cal-panchang-dashboard').innerHTML = renderPanchangDashboardHtml(selectedP);
 
   // Upcoming Festivals & Vrats (from today)
+  renderCalendarUpcoming();
+
+  // Source & transparency footer
+  const updTime = new Date(selectedP.meta.computedAt).toLocaleString('mr-IN');
+  $('#cal-source-footer').innerHTML = `
+    <strong>माहितीचा स्रोत:</strong> ${escapeHtml(selectedP.meta.sourceLabel)} • अयनांश: <code>${escapeHtml(selectedP.ayanamsha)}</code><br/>
+    <strong>निवडलेले शहर:</strong> ${escapeHtml(city.nameMr)} (${city.lat.toFixed(2)}°N, ${city.lon.toFixed(2)}°E • ${escapeHtml(city.tz || 'Asia/Kolkata')}) • <strong>अद्ययावत:</strong> ${escapeHtml(updTime)}<br/>
+    <span style="font-size:0.69rem;">टीप: पंचांगातील वेळा या स्थानिक भौगोलिक अक्षांश-रेखांशावर आधारित पारंपरिक खगोलीय गणना आहेत. स्मार्त/भागवत परंपरा किंवा स्थानिक पंचांगकर्त्यांमध्ये तिथी-व्रत निर्णयात काही मिनिटे ते १ दिवसाचा फरक असू शकतो.</span>
+  `;
+}
+
+function renderCalendarUpcoming() {
+  const NP = window.NityaPanchang;
+  if (!NP) return;
+  const listEl = $('#cal-upcoming-list');
+  if (!listEl) return;
   $$('#cal-upcoming-filters .chip').forEach((ch) => {
     ch.classList.toggle('active', ch.getAttribute('data-up-filter') === calState.upcomingFilter);
   });
-  const allUpcoming = NP.getUpcomingEvents(now.getFullYear(), now.getMonth() + 1, now.getDate(), city, 90);
-  const filteredUp = calState.upcomingFilter === 'all'
-    ? allUpcoming
-    : allUpcoming.filter((e) => e.category === calState.upcomingFilter);
-  $('#cal-upcoming-list').innerHTML = filteredUp.length
-    ? filteredUp.slice(0, 35).map((ev) => `
+  const now = new Date();
+  const y0 = now.getFullYear();
+  const m0 = now.getMonth() + 1;
+  const d0 = now.getDate();
+  const city = getActiveCity();
+
+  const paintList = () => {
+    const allUpcoming = NP.getUpcomingEvents(y0, m0, d0, city, 90);
+    const filteredUp = calState.upcomingFilter === 'all'
+      ? allUpcoming
+      : allUpcoming.filter((e) => e.category === calState.upcomingFilter);
+    if (!filteredUp.length) {
+      listEl.innerHTML = '<div class="info-banner">या प्रकारात पुढील ९० दिवसांत कोणताही विशेष प्रसंग आढळला नाही.</div>';
+      return;
+    }
+    const cards = filteredUp.slice(0, 35).map((ev) => `
       <button type="button" class="upcoming-card" data-open-cal-detail="${ev.year}-${ev.month}-${ev.day}">
         <div class="upcoming-date-badge">
           <strong>${NP.toMr(ev.day)}</strong>
@@ -7330,16 +7521,18 @@ function renderCalendar() {
           <p class="upcoming-desc">${escapeHtml(ev.shortDesc)}</p>
           <div class="upcoming-submeta">${escapeHtml(ev.weekdayMr)} • ${escapeHtml(ev.hinduMonth)} • ${escapeHtml(ev.tithiLabel)}</div>
         </div>
-      </button>`).join('')
-    : '<div class="info-banner">या प्रकारात पुढील ९० दिवसांत कोणताही विशेष प्रसंग आढळला नाही.</div>';
+      </button>`);
+    renderHtmlChunks(listEl, cards, 12, 'cal-upcoming');
+  };
 
-  // Source & transparency footer
-  const updTime = new Date(selectedP.meta.computedAt).toLocaleString('mr-IN');
-  $('#cal-source-footer').innerHTML = `
-    <strong>माहितीचा स्रोत:</strong> ${escapeHtml(selectedP.meta.sourceLabel)} • अयनांश: <code>${escapeHtml(selectedP.ayanamsha)}</code><br/>
-    <strong>निवडलेले शहर:</strong> ${escapeHtml(city.nameMr)} (${city.lat.toFixed(2)}°N, ${city.lon.toFixed(2)}°E • ${escapeHtml(city.tz || 'Asia/Kolkata')}) • <strong>अद्ययावत:</strong> ${escapeHtml(updTime)}<br/>
-    <span style="font-size:0.69rem;">टीप: पंचांगातील वेळा या स्थानिक भौगोलिक अक्षांश-रेखांशावर आधारित पारंपरिक खगोलीय गणना आहेत. स्मार्त/भागवत परंपरा किंवा स्थानिक पंचांगकर्त्यांमध्ये तिथी-व्रत निर्णयात काही मिनिटे ते १ दिवसाचा फरक असू शकतो.</span>
-  `;
+  if (typeof NP.isUpcomingCached === 'function' && NP.isUpcomingCached(y0, m0, d0, city, 90)) {
+    paintList();
+  } else {
+    listEl.innerHTML = `<div class="cal-loading-note">आगामी सण व व्रतांची यादी लोड होत आहे...</div>`;
+    warmPanchangRangeAsync(y0, m0, d0, city, 90, 'cal-upcoming', () => {
+      if (currentView === 'calendar') paintList();
+    });
+  }
 }
 
 function shiftSelectedDay(delta) {
@@ -7420,7 +7613,7 @@ function initCalendarEvents() {
   $$('#cal-upcoming-filters .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       calState.upcomingFilter = chip.getAttribute('data-up-filter');
-      renderCalendar();
+      renderCalendarUpcoming();
     });
   });
 
@@ -7439,7 +7632,7 @@ function initCalendarEvents() {
     saveState();
     $('#cal-city-picker-wrap')?.classList.add('hidden');
     renderCalendar();
-    renderHomePanchang();
+    if (currentView === 'home') renderHomePanchang();
     const c = getActiveCity();
     showToast(`पंचांग शहर बदलले: ${c.nameMr} 📍`);
   });
@@ -7471,7 +7664,7 @@ function initCalendarEvents() {
         };
         saveState();
         renderCalendar();
-        renderHomePanchang();
+        if (currentView === 'home') renderHomePanchang();
         showToast(`स्थान निश्चित केले: ${nearest.nameMr} ✓`);
       },
       () => {

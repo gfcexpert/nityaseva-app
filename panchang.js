@@ -551,11 +551,30 @@
   /* ================= LUNAR MONTH & ADHIK MAAS ================= */
   const _dayMemo = new Map();
   const _nmCache = new Map();
+  const _monthGridMemo = new Map();
+  const _upcomingMemo = new Map();
+
+  function _setBoundedMemo(map, key, val, maxEntries) {
+    if (map.has(key)) map.delete(key);
+    map.set(key, val);
+    while (map.size > maxEntries) {
+      const oldest = map.keys().next().value;
+      if (oldest === undefined) break;
+      map.delete(oldest);
+    }
+  }
+
+  function _cityMemoKey(cityObj) {
+    const loc = cityObj || DEFAULT_CITY;
+    const tz = typeof loc.tzOffsetMin === 'number' ? loc.tzOffsetMin : 330;
+    return `${loc.id}_${loc.lat.toFixed(3)}_${loc.lon.toFixed(3)}_${tz}`;
+  }
+
   function getNewMoonAround(approxJd) {
     const bucket = Math.round(approxJd / 29.530588);
     if (_nmCache.has(bucket)) return _nmCache.get(bucket);
     const val = refineNewMoon(approxJd);
-    _nmCache.set(bucket, val);
+    _setBoundedMemo(_nmCache, bucket, val, 180);
     return val;
   }
 
@@ -644,7 +663,7 @@
     const loc = cityObj || DEFAULT_CITY;
     const tz = typeof loc.tzOffsetMin === 'number' ? loc.tzOffsetMin : 330;
     const dk = dateKey(y, m, d);
-    const memoKey = `${dk}_${loc.id}_${loc.lat.toFixed(3)}_${loc.lon.toFixed(3)}`;
+    const memoKey = `${dk}_${_cityMemoKey(loc)}`;
     if (_dayMemo.has(memoKey)) return _dayMemo.get(memoKey);
     const wd = weekdayOf(y, m, d);
 
@@ -888,8 +907,7 @@
     };
 
     pData.events = evaluateEventsForDay(pData);
-    _dayMemo.set(memoKey, pData);
-    if (_dayMemo.size > 600) _dayMemo.clear();
+    _setBoundedMemo(_dayMemo, memoKey, pData, 900);
     return pData;
   }
 
@@ -1517,7 +1535,29 @@
   }
 
   /* ================= MONTH & UPCOMING HELPERS ================= */
+  function isMonthGridCached(year, month1to12, cityObj) {
+    const key = `${year}-${String(month1to12).padStart(2, '0')}_${_cityMemoKey(cityObj)}`;
+    return _monthGridMemo.has(key);
+  }
+
+  function isUpcomingCached(fromY, fromM, fromD, cityObj, daysAhead = 90) {
+    const fromDk = dateKey(fromY, fromM, fromD);
+    const locKey = _cityMemoKey(cityObj);
+    const exactKey = `${fromDk}_${daysAhead}_${locKey}`;
+    if (_upcomingMemo.has(exactKey)) return true;
+    const basePrefix = `${fromDk}_`;
+    const baseSuffix = `_${locKey}`;
+    for (const [k, entry] of _upcomingMemo) {
+      if (k.startsWith(basePrefix) && k.endsWith(baseSuffix) && entry.daysAhead >= daysAhead) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function getMonthGrid(year, month1to12, cityObj) {
+    const memoKey = `${year}-${String(month1to12).padStart(2, '0')}_${_cityMemoKey(cityObj)}`;
+    if (_monthGridMemo.has(memoKey)) return _monthGridMemo.get(memoKey);
     const daysInMonth = new Date(year, month1to12, 0).getDate();
     const firstWd = new Date(year, month1to12 - 1, 1).getDay();
     const cells = [];
@@ -1531,10 +1571,27 @@
         panchang: getFullPanchang(year, month1to12, day, cityObj)
       });
     }
+    _setBoundedMemo(_monthGridMemo, memoKey, cells, 36);
     return cells;
   }
 
   function getUpcomingEvents(fromY, fromM, fromD, cityObj, daysAhead = 90) {
+    const fromDk = dateKey(fromY, fromM, fromD);
+    const locKey = _cityMemoKey(cityObj);
+    const exactKey = `${fromDk}_${daysAhead}_${locKey}`;
+    if (_upcomingMemo.has(exactKey)) return _upcomingMemo.get(exactKey).list;
+
+    // Reuse a longer cached window for the same city + start date when available
+    const basePrefix = `${fromDk}_`;
+    const baseSuffix = `_${locKey}`;
+    for (const [k, entry] of _upcomingMemo) {
+      if (k.startsWith(basePrefix) && k.endsWith(baseSuffix) && entry.daysAhead >= daysAhead) {
+        const sliced = entry.list.filter((ev) => ev.daysRemaining <= daysAhead);
+        _setBoundedMemo(_upcomingMemo, exactKey, { daysAhead, list: sliced }, 24);
+        return sliced;
+      }
+    }
+
     const list = [];
     for (let offset = 0; offset <= daysAhead; offset++) {
       const dt = addDays(fromY, fromM, fromD, offset);
@@ -1555,6 +1612,7 @@
         });
       });
     }
+    _setBoundedMemo(_upcomingMemo, exactKey, { daysAhead, list }, 24);
     return list;
   }
 
@@ -1651,6 +1709,8 @@
     getFullPanchang,
     getMonthGrid,
     getUpcomingEvents,
+    isMonthGridCached,
+    isUpcomingCached,
     fetchPanchangWithFallback,
     loadCache
   };

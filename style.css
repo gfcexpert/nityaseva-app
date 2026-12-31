@@ -702,7 +702,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   color: var(--text-muted);
-  transition: all 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 .chip.active {
   background: var(--saffron);
@@ -725,7 +725,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-muted);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .seg-tab.active {
   background: var(--bg-elevated);
@@ -779,7 +779,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   border-radius: var(--radius-md);
   padding: 12px 14px;
   box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 .seva-row.done { background: var(--bg-tinted); opacity: 0.85; border-color: rgba(212, 175, 103, 0.45); }
 .seva-check {
@@ -787,7 +787,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   border: 2px solid var(--gold);
   display: flex; align-items: center; justify-content: center;
   color: transparent; flex-shrink: 0; font-size: 0.88rem; font-weight: 700;
-  transition: all 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 .seva-row.done .seva-check {
   background: var(--saffron); border-color: var(--saffron); color: #fff;
@@ -1364,7 +1364,7 @@ input:checked + .slider::before { transform: translateX(20px); background: #fff;
     display: flex; align-items: center; gap: 11px;
     padding: 11px 13px; border-radius: var(--radius-sm);
     font-size: 0.92rem; font-weight: 600; color: var(--text-muted); text-align: left;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease;
   }
   .rail-item:hover { background: var(--bg-tinted); color: var(--text); }
   .rail-item.active { background: var(--saffron-soft); color: var(--saffron-deep); }
@@ -2372,4 +2372,19 @@ input:checked + .slider::before { transform: translateX(20px); background: #fff;
     width: auto;
     min-width: 280px;
   }
+}
+
+/* ================= PERFORMANCE & ASYNC PLACEHOLDER ================= */
+.cal-loading-note {
+  padding: 14px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: var(--bg-tinted);
+  border: 1px dashed var(--gold-border);
+  border-radius: var(--radius-md);
+}
+.upcoming-card,
+.mantra-group-section {
+  contain: layout style;
 }
